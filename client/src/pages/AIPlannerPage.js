@@ -77,6 +77,7 @@ function AIPlannerPage() {
       {plan && (
         <div className="card ai-result">
           <span className="badge"> AI Plan</span>
+           <pre>{plan}</pre>
         </div>
       )}
     </div>
