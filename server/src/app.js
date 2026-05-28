@@ -218,21 +218,39 @@ app.post("/api/study-sessions", protect, async (req, res) => {
   res.status(201).json(newSession);
 });
 
-// AI STUDY PLANNER
+// REAL AI STUDY PLANNER
 app.post("/api/ai/study-plan", protect, async (req, res) => {
-  try{ 
+  try {
     const { subject, examDate, chapters, difficulty } = req.body;
-    if (!subject || !exanDate ||!chapters ){
-      return res.status(400).json({message: "Missing required fields" });
+
+    if (!subject || !examDate || !chapters) {
+      return res.status(400).json({
+        message: "Missing required fields",
+      });
     }
 
-    const prompt ='create a lear student study plan.Subject: ${subject},Exam date: ${examDate},Chapters/Topic: ${chapters},Difficulty: ${difficulty},Return the answer as a numbered daily plan.Each day should include: - topic to Study,- focus time,- practice task,- review task';
+    const prompt = `
+Create a personalized student study plan.
+
+Subject: ${subject}
+Exam Date: ${examDate}
+Topics/Chapters: ${chapters}
+Difficulty: ${difficulty}
+
+Return:
+- daily study breakdown
+- focus duration
+- practice tasks
+- review tasks
+`;
+
     const completion = await openai.chat.completions.create({
       model: "gpt-4.1-mini",
-      messages:[
+      messages: [
         {
           role: "system",
-          content: "You are a helpful academic study planner for college students. Be clear, practical, and organized.",
+          content:
+            "You are an expert academic study planner helping students prepare efficiently for exams.",
         },
         {
           role: "user",
@@ -244,46 +262,13 @@ app.post("/api/ai/study-plan", protect, async (req, res) => {
     res.json({
       plan: completion.choices[0].message.content,
     });
-  }
-  catch (error){
+  } catch (error) {
     console.error("AI planner error:", error.message);
-    res.status(500).json({ message: "AI planner failed"});
-  }
-  /*const { subject, examDate, chapters, difficulty } = req.body;
 
-  if (!subject || !examDate || !chapters) {
-    return res.status(400).json({ message: "Missing required fields" });
-  }
-
-  const today = new Date();
-  const exam = new Date(examDate);
-  const diffTime = exam - today;
-  const daysLeft = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
-
-  const chapterList = chapters
-    .split(",")
-    .map((chapter) => chapter.trim())
-    .filter(Boolean);
-
-  const plan = [];
-
-  for (let i = 1; i <= daysLeft; i++) {
-    const chapter = chapterList[(i - 1) % chapterList.length];
-
-    plan.push({
-      day: i,
-      title: `Day ${i}`,
-      task: i === daysLeft ? `Final review for ${subject}` : `Study ${chapter}`,
-      focus:
-        difficulty === "Hard"
-          ? "90 minutes + 30 minutes practice"
-          : difficulty === "Medium"
-          ? "60 minutes + 20 minutes review"
-          : "45 minutes light review",
+    res.status(500).json({
+      message: "AI planner failed",
     });
-  }*/
-
-  res.json(plan);
+  }
 });
 
 // AI CHAT TUTOR
@@ -315,30 +300,6 @@ app.post("/api/ai/chat", protect, async (req, res) => {
     console.error("AI chat error:", error.message);
     res.status(500).json({message: "AI chat failed",});
   }
-  /*const { message } = req.body;
-
-  if (!message) {
-    return res.status(400).json({ message: "Message is required" });
-  }
-
-  const lower = message.toLowerCase();
-
-  let reply;
-
-  if (lower.includes("quiz")) {
-    reply =
-      "Great. I’ll quiz you. Question 1: Can you explain the main idea of this topic in your own words?";
-  } else if (lower.includes("explain")) {
-    reply =
-      "Sure. I’ll explain it simply: start with the definition, then one example, then one practice problem. Tell me the exact topic and I’ll break it down step by step.";
-  } else if (lower.includes("study plan")) {
-    reply =
-      "Here’s a simple plan: review notes for 25 minutes, solve 3 practice problems, summarize mistakes, then repeat tomorrow.";
-  } else {
-    reply =
-      "Good question. To study this effectively, break it into: definition, example, practice problem, and summary. Send me the exact topic and I’ll guide you step by step.";
-  }
-
-  res.json({ reply });*/
+  
 });
 module.exports = app;
