@@ -76,8 +76,17 @@ function AIPlannerPage() {
 
       {plan && (
         <div className="card ai-result">
-          <span className="badge"> AI Plan</span>
-           <pre>{plan}</pre>
+          <span className="badge">AI Plan</span>
+
+          <pre
+            style={{
+             marginTop: "20px",
+             whiteSpace: "pre-wrap",
+             lineHeight: "1.7",
+            }}
+            >
+            {plan}
+          </pre>
         </div>
       )}
     </div>
